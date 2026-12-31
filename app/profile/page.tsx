@@ -232,7 +232,7 @@ export default function ProfilePage() {
                                         </>
                                     ) : (
                                         <>
-                                            <p className="text-gray-300 flex items-center gap-2">✅ 3 analyses per month</p>
+                                            <p className="text-gray-300 flex items-center gap-2">✅ 3 free analyses</p>
                                             <p className="text-gray-300 flex items-center gap-2">✅ Basic ATS scoring</p>
                                             <p className="text-gray-400 flex items-center gap-2">🔒 Job Description Matcher</p>
                                             <p className="text-gray-400 flex items-center gap-2">🔒 Cover Letter Generator</p>

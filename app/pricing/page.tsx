@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
-    Sparkles, Crown, Check, Zap, Shield, ArrowRight, Loader2,
+    Sparkles, Crown, Check, Zap, Shield, ArrowRight,
     BarChart2, FileText, Target, Star
 } from 'lucide-react'
 
@@ -19,13 +19,13 @@ const PLANS = [
         icon: Shield,
         color: 'gray',
         features: [
-            '3 resume analyses per month',
+            '3 free analyses',
             'Basic ATS score',
-            'Keyword gap analysis',
             'PDF & DOCX support',
             'Section-by-section feedback',
         ],
         limitations: [
+            'Keyword gap analysis',
             'Job description matching',
             'Cover letter generator',
             'Email analysis reports',
@@ -46,6 +46,7 @@ const PLANS = [
         features: [
             'Unlimited resume analyses',
             'Advanced ATS optimization',
+            'Keyword gap analysis',
             'Job Description Matcher (unique!)',
             'AI Cover Letter Generator',
             'Application Pack (DE/EN LaTeX + Anschreiben)',
@@ -55,7 +56,7 @@ const PLANS = [
             'Resume history & dashboard',
         ],
         limitations: [],
-        cta: 'Start Pro',
+        cta: 'Coming soon',
         highlight: true,
     },
     {
@@ -73,14 +74,15 @@ const PLANS = [
             'Lifetime priority support',
         ],
         limitations: [],
-        cta: 'Buy Lifetime Access',
+        cta: 'Coming soon',
         highlight: false,
     },
 ]
 
 const FEATURES_COMPARISON = [
-    { name: 'Resume analyses', free: '3/month', pro: 'Unlimited', lifetime: 'Unlimited' },
+    { name: 'Resume analyses', free: '3 free', pro: 'Unlimited', lifetime: 'Unlimited' },
     { name: 'ATS score', free: 'Basic', pro: 'Advanced', lifetime: 'Advanced' },
+    { name: 'Keyword gap analysis', free: false, pro: true, lifetime: true },
     { name: 'Job Description Matcher', free: false, pro: true, lifetime: true },
     { name: 'Cover Letter Generator', free: false, pro: true, lifetime: true },
     { name: 'Application Pack (LaTeX + letter)', free: '3 free', pro: true, lifetime: true },
@@ -91,42 +93,16 @@ const FEATURES_COMPARISON = [
 ]
 
 export default function PricingPage() {
-    const { data: session, status } = useSession()
+    const { data: session } = useSession()
     const router = useRouter()
     const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly')
-    const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
 
-    const handleCheckout = async (planId: string) => {
+    const handleCheckout = (planId: string) => {
         if (planId === 'free') {
             router.push('/')
             return
         }
-
-        if (status === 'unauthenticated') {
-            router.push('/auth/signup')
-            return
-        }
-
-        const actualPlanId = planId === 'pro_monthly' && billing === 'yearly' ? 'pro_yearly' : planId
-
-        setLoadingPlan(planId)
-        try {
-            const res = await fetch('/api/stripe/create-checkout', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ plan: actualPlanId }),
-            })
-            const data = await res.json()
-            if (data.url) {
-                window.location.href = data.url
-            } else {
-                alert(data.error || 'Failed to create checkout session')
-            }
-        } catch {
-            alert('Something went wrong. Please try again.')
-        } finally {
-            setLoadingPlan(null)
-        }
+        alert('Paid plans are coming soon. Checkout is not available yet.')
     }
 
     return (
@@ -164,7 +140,7 @@ export default function PricingPage() {
                 >
                     <div className="inline-flex items-center gap-2 bg-blue-900/30 border border-blue-700/50 rounded-full px-4 py-1.5 text-blue-300 text-sm font-medium mb-6">
                         <Star className="w-4 h-4" />
-                        Trusted by 10,000+ job seekers
+                        Free plan available — paid checkout coming soon
                     </div>
                     <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
                         Simple, transparent pricing
@@ -207,7 +183,6 @@ export default function PricingPage() {
                             ? plan.yearlyMonthly
                             : plan.price.monthly) ?? 0
                         const Icon = plan.icon
-                        const isLoading = loadingPlan === plan.id
 
                         return (
                             <motion.div
@@ -274,22 +249,15 @@ export default function PricingPage() {
                                     whileHover={{ scale: 1.02 }}
                                     whileTap={{ scale: 0.98 }}
                                     onClick={() => handleCheckout(plan.id)}
-                                    disabled={isLoading}
                                     className={`w-full py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${isHighlight
                                             ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/40'
                                             : plan.id === 'lifetime'
                                                 ? 'bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/40 text-yellow-300'
                                                 : 'bg-gray-800 hover:bg-gray-700 text-white border border-gray-600'
-                                        } disabled:opacity-60 disabled:cursor-not-allowed`}
+                                        }`}
                                 >
-                                    {isLoading ? (
-                                        <Loader2 className="w-5 h-5 animate-spin" />
-                                    ) : (
-                                        <>
-                                            {plan.cta}
-                                            <ArrowRight className="w-4 h-4" />
-                                        </>
-                                    )}
+                                    {plan.cta}
+                                    <ArrowRight className="w-4 h-4" />
                                 </motion.button>
                             </motion.div>
                         )
@@ -358,11 +326,11 @@ export default function PricingPage() {
                     <h2 className="text-3xl font-bold text-white text-center mb-8">Frequently asked questions</h2>
                     <div className="space-y-4">
                         {[
-                            { q: 'Can I cancel anytime?', a: 'Yes. Cancel anytime from your profile. You keep Pro access until the end of your billing period.' },
-                            { q: 'What payment methods do you accept?', a: 'We accept all major credit cards (Visa, Mastercard, Amex) and Apple Pay via Stripe — the industry standard.' },
+                            { q: 'Can I cancel anytime?', a: 'Paid subscriptions are not live yet. When checkout is enabled, you will be able to manage billing from your profile.' },
+                            { q: 'What payment methods do you accept?', a: 'Online payment is coming soon. The checkout endpoint currently returns a not-available response.' },
                             { q: 'Is my resume data secure?', a: 'Yes. We analyze your resume in real-time and do not permanently store the full text. Basic metadata is retained for analytics. We use HTTPS everywhere.' },
                             { q: 'What is the Job Description Matcher?', a: 'A unique Pro feature. Paste any job description and our AI compares it against your resume to give you an exact match score, missing keywords, and tailoring tips.' },
-                            { q: 'Can I get a refund?', a: 'We offer a 7-day money-back guarantee for all paid plans — no questions asked.' },
+                            { q: 'Can I get a refund?', a: 'Refunds will apply once paid plans are available. Checkout is not enabled yet.' },
                         ].map(faq => (
                             <div key={faq.q} className="bg-gray-900/60 border border-gray-700/50 rounded-xl p-5 backdrop-blur-sm">
                                 <p className="text-white font-semibold mb-2">{faq.q}</p>
@@ -381,7 +349,7 @@ export default function PricingPage() {
                 >
                     <BarChart2 className="w-12 h-12 text-blue-400 mx-auto mb-4" />
                     <h2 className="text-3xl font-bold text-white mb-3">Ready to land your next job faster?</h2>
-                    <p className="text-gray-400 mb-8">Join thousands of job seekers who improved their resume with ResumeAI</p>
+                    <p className="text-gray-400 mb-8">Create a free account and analyze your resume with ResumeAI</p>
                     <div className="flex gap-4 justify-center flex-wrap">
                         <Link href="/" className="flex items-center gap-2 px-6 py-3 bg-gray-800 hover:bg-gray-700 text-white rounded-xl border border-gray-600 transition-all">
                             <FileText className="w-5 h-5" />
@@ -392,7 +360,7 @@ export default function PricingPage() {
                             className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl shadow-lg shadow-blue-900/40 transition-all"
                         >
                             <Target className="w-5 h-5" />
-                            Get Pro — €12/month
+                            Pro coming soon
                             <ArrowRight className="w-4 h-4" />
                         </button>
                     </div>

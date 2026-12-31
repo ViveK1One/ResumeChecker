@@ -1,241 +1,215 @@
-# Resume Checker - AI-Powered Resume Analysis Tool
+# ResumeAI — AI Resume Checker, Builder, and Application Pack
 
-A modern, full-stack web application that provides instant AI-powered resume analysis and feedback for students and job seekers.
+ResumeAI is a Next.js app for job seekers. Signed-in users can analyze a resume, build and export a new one, and generate a tailored Application Pack (LaTeX Lebenslauf + Anschreiben) for Germany / EU roles.
 
-## 🚀 Features
+Public pages (home, pricing, sign in, sign up) are open to visitors. Analysis, the resume builder, Application Pack, and profile require an account.
 
-- **Dual AI-Powered Analysis**: Comprehensive resume evaluation using Google Gemini Pro (primary) and OpenAI GPT (fallback)
-- **Instant Scoring**: Get a score out of 100 with detailed breakdown
-- **ATS Optimization**: Check how well your resume performs with Applicant Tracking Systems
-- **Detailed Feedback**: Specific suggestions for improvement with examples
-- **Keyword Analysis**: Identify found and missing keywords for your target position
-- **Industry-Specific Insights**: Tailored recommendations based on detected industry
-- **PDF Reports**: Download detailed analysis reports in PDF format
-- **Modern UI**: Clean, responsive design with Tailwind CSS
-- **Drag & Drop Upload**: Easy file upload with support for PDF and DOCX
-- **No Login Required**: Start analyzing immediately without account creation
+- **Live site:** [https://resume-checker-v.vercel.app](https://resume-checker-v.vercel.app)
+- **Source:** [https://github.com/ViveK1One/ResumeChecker](https://github.com/ViveK1One/ResumeChecker)
 
-## 🛠️ Tech Stack
+## Features
 
-- **Frontend**: Next.js 14, React 18, TypeScript
-- **Styling**: Tailwind CSS
-- **File Processing**: pdf-parse, mammoth
-- **AI Analysis**: OpenAI GPT-3.5-turbo + Google Gemini Pro
-- **PDF Generation**: jsPDF
-- **File Upload**: react-dropzone
-- **Icons**: Lucide React
+### Resume analysis
+- Upload a PDF or DOCX resume (max 5 MB)
+- AI scoring out of 100 with ATS, content, grammar, clarity, and action-verb breakdown
+- Keyword gaps, section feedback, and improvement suggestions
+- Industry detection and related job recommendations
+- PDF report download
+- Optional job-description matching (Pro / Lifetime)
+- Analysis history saved to the user profile
+- Free users see keyword lists locked in the result view; Pro unlocks them
 
-## 📋 Prerequisites
+### Resume builder
+- Create a draft from scratch, from an uploaded resume, or from profile data
+- Edit sections with live preview
+- Import, duplicate, and reopen saved drafts
+- Export to PDF (server-rendered LaTeX-style layout with Puppeteer) or DOCX
+- One-page overflow check
 
-- Node.js 18+ 
-- npm or yarn
-- OpenAI API key (optional - Gemini API will be used as primary)
-- Google Gemini API key (recommended)
-- MongoDB database (local or cloud)
+### Application Pack
+- Prefills from the latest resume draft
+- Paste a job description and analyze match, keywords, and missing skills
+- Generate a tailored LaTeX resume and cover letter
+- Separate Deutsch / English language toggles for resume and letter
+- Download compilable `.tex` files (photo file `photo.png` is used next to the resume)
+- Free accounts get **3 full pack generations**; match analysis does not consume a pack
 
-## 🚀 Quick Start
+### Accounts and plans
+- Email + password registration and sign-in (NextAuth)
+- Free: **3 resume analyses** and **3 Application Packs**
+- Pro / Lifetime: unlimited analyses, job-description matching, keyword gap analysis, cover letter generator, and Application Packs
+- Pricing page is public; paid checkout currently shows **Coming soon**
 
-### 1. Clone the Repository
+## Access
+
+| Area | Who can open it |
+|---|---|
+| Home, pricing, sign in, sign up | Anyone |
+| Resume analysis (API) | Signed-in users |
+| Resume builder (`/dashboard/resume-builder`) | Signed-in users |
+| Application Pack (`/dashboard/application-pack`) | Signed-in users |
+| Profile (`/profile`) | Signed-in users |
+
+Visitors can open the homepage and see the upload UI. Submitting a resume without an account is rejected.
+
+## Tech stack
+
+- **App:** Next.js 14, React 18, TypeScript
+- **Auth:** NextAuth (credentials)
+- **Database:** MongoDB + Mongoose
+- **AI:** Google Gemini (primary), OpenAI GPT (fallback)
+- **Files:** pdf-parse, mammoth, react-dropzone
+- **Exports:** jsPDF (analysis report), Puppeteer (builder PDF), docx
+- **UI:** Tailwind CSS, Framer Motion, Lucide React
+- **Analytics:** Vercel Analytics
+
+## Prerequisites
+
+- Node.js 18+
+- npm
+- MongoDB (Atlas recommended)
+- Gemini API key (required for AI features)
+- OpenAI API key (optional fallback)
+
+## Quick start
+
+### 1. Clone and install
 
 ```bash
-git clone <repository-url>
-cd resume-checker
-```
-
-### 2. Install Dependencies
-
-```bash
+git clone https://github.com/ViveK1One/ResumeChecker.git
+cd ResumeChecker
 npm install
-# or
-yarn install
 ```
 
-### 3. Environment Setup
+### 2. Environment
 
-Copy the example environment file and add your OpenAI API key:
+Copy the example file and fill in your own values. Never commit real keys.
 
 ```bash
+# Windows
+copy env.example .env.local
+
+# macOS / Linux
 cp env.example .env.local
 ```
 
-Edit `.env.local` and set these variables (use your own values — never commit real keys):
+Required in `.env.local`:
 
-- `GEMINI_API_KEY` — from [Google AI Studio](https://aistudio.google.com/apikey)
-- `OPENAI_API_KEY` — from [OpenAI](https://platform.openai.com/api-keys) (optional fallback)
+- `GEMINI_API_KEY` — [Google AI Studio](https://aistudio.google.com/apikey)
+- `OPENAI_API_KEY` — [OpenAI](https://platform.openai.com/api-keys) (optional fallback)
 - `NEXTAUTH_SECRET` — random string, e.g. `openssl rand -base64 32`
-- `NEXTAUTH_URL` — e.g. `http://localhost:3000`
-- `MONGODB_URI` — from [MongoDB Atlas](https://www.mongodb.com/atlas) (connection string for your cluster)
+- `NEXTAUTH_URL` — `http://localhost:3000` for local development
+- `MONGODB_URI` — MongoDB connection string
 
-**API Key Setup:**
-1. **Gemini API Key**: Get your free API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-2. **OpenAI API Key**: Get your API key from [OpenAI Platform](https://platform.openai.com/api-keys) (optional fallback)
-
-**Dual AI System:**
-The application uses a smart dual AI system for optimal analysis:
-- **Primary**: Google Gemini Pro - Provides fast, accurate analysis with industry-specific insights
-- **Fallback**: OpenAI GPT-3.5-turbo - Ensures reliability if Gemini is unavailable
-- **Automatic Switching**: The system automatically tries Gemini first, then falls back to OpenAI if needed
-- **API Source Display**: Users can see which AI service was used for their analysis
-
-### 4. Run the Development Server
+### 3. Run
 
 ```bash
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000), create an account, then use analysis, the builder, or Application Pack.
 
-## 📁 Project Structure
+## How AI analysis works
+
+The server tries Gemini models first (`gemini-2.5-flash-lite`, then `gemini-2.5-flash`, then `gemini-2.0-flash-lite`). If Gemini fails, it falls back to OpenAI when `OPENAI_API_KEY` is set. The analysis result records which provider was used.
+
+The model returns structured JSON covering overall score, ATS scores, content quality, keywords, section analysis, and (for Pro users) job-description match details.
+
+## Project structure
 
 ```
-resume-checker/
+ResumeChecker/
 ├── app/
 │   ├── api/
-│   │   ├── analyze-resume/
-│   │   │   └── route.ts          # Resume analysis API
-│   │   ├── generate-pdf/
-│   │   │   └── route.ts          # PDF generation API
-│   │   └── analytics/
-│   │       └── route.ts          # Analytics API
-│   ├── globals.css               # Global styles
-│   ├── layout.tsx                # Root layout
-│   └── page.tsx                  # Home page
-├── lib/
-│   └── mongodb.ts                # MongoDB connection utility
-├── models/
-│   └── Resume.ts                 # Resume data model
+│   │   ├── analyze-resume/          # Resume analysis
+│   │   ├── application-pack/        # Match + LaTeX resume + cover letter
+│   │   ├── auth/                    # NextAuth + registration
+│   │   ├── generate-pdf/            # Analysis PDF report
+│   │   ├── generate-cover-letter/   # Pro cover letter API
+│   │   ├── resume-drafts/           # Builder drafts, PDF, DOCX
+│   │   ├── jobs/                    # Job recommendations
+│   │   ├── user/                    # Profile, history, usage
+│   │   └── stripe/                  # Checkout stub (coming soon)
+│   ├── auth/                        # Sign in / sign up
+│   ├── dashboard/
+│   │   ├── resume-builder/
+│   │   └── application-pack/
+│   ├── pricing/
+│   ├── profile/
+│   ├── layout.tsx
+│   └── page.tsx
 ├── components/
-│   ├── Header.tsx                # Navigation header
-│   ├── ResumeUploader.tsx        # File upload component
-│   ├── ResumeResults.tsx         # Analysis results display
-│   └── TopTips.tsx               # Resume tips sidebar
-├── uploads/                      # Uploaded files (auto-created)
+│   ├── application-pack/
+│   ├── resume-builder/
+│   ├── ResumeUploader.tsx
+│   ├── ResumeResults.tsx
+│   ├── Header.tsx
+│   └── Footer.tsx
+├── lib/
+│   ├── applicationPack/             # Prompts, LaTeX finalizers, profile mapping
+│   ├── resumeDraft/                 # Draft model, preview, PDF/DOCX export
+│   ├── auth.ts
+│   ├── geminiClient.ts
+│   └── mongodb.ts
+├── models/                          # User, Resume, ResumeDraft, Review
+├── env.example
 ├── package.json
-├── tailwind.config.js
-├── tsconfig.json
 └── README.md
 ```
 
-## 🔧 Configuration
+## Main routes
 
-### OpenAI API Setup
+| Path | Purpose |
+|---|---|
+| `/` | Landing page and resume upload |
+| `/auth/signin`, `/auth/signup` | Account access |
+| `/dashboard/resume-builder` | Build and export resumes |
+| `/dashboard/application-pack` | JD match + LaTeX Lebenslauf + Anschreiben |
+| `/profile` | Account, usage, analysis history |
+| `/pricing` | Free / Pro / Lifetime comparison |
 
-1. Visit [OpenAI Platform](https://platform.openai.com/api-keys)
-2. Create an account or sign in
-3. Generate a new API key
-4. Add the key to your `.env.local` file
+## Free vs paid (current behavior)
 
-### MongoDB Setup
+- **Free:** sign-in required; 3 analyses; 3 Application Packs; resume builder available
+- **Pro / Lifetime:** unlimited analyses and packs; job-description match; keyword gap analysis; cover letter generator
+- Analysis and pack counters are stored on the user record (`resumeCount`, `applicationPackCount`)
+- Payments are not live yet (`/api/stripe/create-checkout` returns 503)
+- Public `/api/analytics` returns counts, dates, and scores
 
-1. **Local MongoDB**: Install MongoDB locally or use Docker
-2. **Cloud MongoDB**: Use MongoDB Atlas (recommended)
-   - Visit [MongoDB Atlas](https://www.mongodb.com/atlas)
-   - Create a free cluster
-   - Get your connection string
-   - Add it to your `.env.local` file as `MONGODB_URI`
+## Deployment (Vercel)
 
-### Customization
+1. Push the repo to GitHub
+2. Import the project in Vercel
+3. Set production environment variables: `GEMINI_API_KEY`, `OPENAI_API_KEY`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `MONGODB_URI`, `NODE_ENV=production`
+4. Deploy
 
-You can customize the application by modifying:
+Do not commit `.env.local`, uploaded resumes, or personal PDFs. They are gitignored.
 
-- **Colors**: Edit `tailwind.config.js` for custom color schemes
-- **Scoring Criteria**: Modify the AI prompt in `app/api/analyze-resume/route.ts`
-- **File Size Limits**: Adjust the 5MB limit in the upload validation
-- **Supported Formats**: Add more file types in the validation logic
+## Security notes
 
-## 📊 Analysis Criteria
+- Uploads are limited to PDF/DOCX and 5 MB
+- Analysis and builder APIs require a valid session
+- Passwords are hashed with bcrypt
+- API keys and database credentials stay in environment variables
+- Full resume text is not stored after analysis
 
-The resume analysis evaluates:
+## Troubleshooting
 
-- **Formatting (20%)**: Clean layout, proper sections, readable font
-- **Grammar (20%)**: Spelling, punctuation, sentence structure
-- **Keywords (20%)**: Relevant industry terms and skills
-- **Clarity (20%)**: Clear, concise descriptions
-- **ATS Friendliness (20%)**: Standard formatting, keyword optimization
+1. **Analysis fails:** confirm `GEMINI_API_KEY` (and optional `OPENAI_API_KEY`) and restart the dev server
+2. **Sign-in fails:** confirm `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, and MongoDB
+3. **File rejected:** use a text-based PDF or DOCX, not a scanned image
+4. **Free limit reached:** the account has used its 3 analyses or 3 Application Packs
+5. **LaTeX compile:** copy or download the `.tex` from Application Pack; place `photo.png` beside the resume file
 
-## 🚀 Deployment
+## Scripts
 
-### Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Add environment variables in Vercel dashboard
-4. Deploy automatically
-
-### Other Platforms
-
-The app can be deployed to any platform that supports Next.js:
-
-- **Netlify**: Use the Next.js build command
-- **Railway**: Direct deployment from GitHub
-- **DigitalOcean App Platform**: Container deployment
-- **AWS/GCP**: Docker container deployment
-
-### Environment Variables for Production
-
-Set these in your hosting dashboard (Vercel, etc.): `GEMINI_API_KEY`, `OPENAI_API_KEY`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `MONGODB_URI`, and `NODE_ENV=production`. Never commit real values to the repo.
-
-## 🔒 Security Considerations
-
-- File uploads are validated for type and size
-- Files are stored with unique UUIDs
-- No sensitive data is logged
-- API keys are kept secure in environment variables
-
-## 📈 Analytics & Storage
-
-The application automatically saves:
-
-- Uploaded resume files (with unique IDs)
-- Analysis results as JSON files
-- Timestamps and metadata for each analysis
-
-Files are stored locally in the `uploads/` directory. For production, consider:
-
-- Using cloud storage (AWS S3, Google Cloud Storage)
-- Adding a database for better analytics
-- Implementing user accounts for progress tracking
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-If you encounter any issues:
-
-1. Check the browser console for errors
-2. Verify your OpenAI API key is correct
-3. Ensure you have sufficient OpenAI credits
-4. Check that uploaded files are PDF or DOCX format
-
-## 🎯 Roadmap
-
-- [ ] User accounts and progress tracking
-- [ ] Industry-specific keyword suggestions
-- [ ] Resume templates and examples
-- [ ] Integration with job boards
-- [ ] Advanced analytics dashboard
-- [ ] Multi-language support
-- [ ] Mobile app version
-
-## 🙏 Acknowledgments
-
-- OpenAI for providing the AI analysis capabilities
-- Next.js team for the excellent framework
-- Tailwind CSS for the beautiful styling system
-- All contributors and users of this tool
+```bash
+npm run dev      # local development
+npm run build    # production build
+npm run start    # run production build
+npm run lint     # Next.js lint
+```
 
 ---
 
-**Made with ❤️ for students and job seekers everywhere**
+ResumeAI — AI-powered resume analysis, builder, and Germany / EU Application Pack.

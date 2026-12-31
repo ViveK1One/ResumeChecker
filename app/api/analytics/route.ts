@@ -45,7 +45,18 @@ export async function GET(request: NextRequest) {
       Resume.find(dateFilter)
         .sort({ uploadDate: -1 })
         .limit(limit)
+<<<<<<< HEAD
         .select('uploadDate analysisResult.score -_id'),
+=======
+        .select('uploadDate analysisResult.score')
+        .lean()
+        .then((docs) =>
+          docs.map((d) => ({
+            uploadDate: d.uploadDate,
+            analysisResult: { score: d.analysisResult?.score ?? 0 },
+          }))
+        ),
+>>>>>>> 9e58fe1 (Align pricing copy, analytics privacy, and README with the current prototype.)
       
       // Score distribution
       Resume.aggregate([
