@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = request.nextUrl
     const period = searchParams.get('period') || '7d' // 7d, 30d, 90d, all
-    const limit = parseInt(searchParams.get('limit') || '10')
+    const limit = Math.min(parseInt(searchParams.get('limit') || '10') || 10, 10)
 
     // Calculate date range
     let dateFilter = {}
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       Resume.find(dateFilter)
         .sort({ uploadDate: -1 })
         .limit(limit)
-        .select('id originalName uploadDate analysisResult.score'),
+        .select('uploadDate analysisResult.score -_id'),
       
       // Score distribution
       Resume.aggregate([
